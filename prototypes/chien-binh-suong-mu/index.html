@@ -663,11 +663,6 @@ function drawWorld() {
   text(`Lv ${player.level}  EXP ${player.exp}/${player.expNext}`, 24, 96, 20, '#ffff00', 'left');
   text(`Vàng ${player.gold}`, 24, 124, 20, '#ffd700', 'left');
   text(`Thể lực ${Math.round(player.stamina)}/${tune.staminaMax}`, 24, 152, 20, '#00ffff', 'left');
-  const eq = player.equipment;
-  text('Trang bị:', 24, 184, 20, '#fff', 'left');
-  text(`Mũ: ${eq.mũ ? eq.mũ.name : '—'}   Nón: ${eq.nón ? eq.nón.name : '—'}`, 24, 206, 16, '#ccc', 'left');
-  text(`Nhẫn: ${eq.nhẫn ? eq.nhẫn.name : '—'}   Vòng tay: ${eq['vòng tay'] ? eq['vòng tay'].name : '—'}`, 24, 226, 16, '#ccc', 'left');
-  text(`Quần áo: ${eq['quần áo'] ? eq['quần áo'].name : '—'}`, 24, 246, 16, '#ccc', 'left');
   text(`Tấn công mỗi ${tune.playerAttackCooldown.toFixed(1)}s  Sát thương ${Math.round(player.damage)}`, 24, H - 32, 18, '#ccc', 'left');
   text('Di chuyển bằng chuột · Tự động tấn công cooldown', 24, H - 10, 16, '#888', 'left');
 
