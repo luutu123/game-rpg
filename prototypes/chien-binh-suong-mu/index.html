@@ -94,6 +94,8 @@ addEventListener('keydown', e => {
     }
     if (nearest) player.attack(nearest);
   }
+  if (e.code === 'Digit1') player.useActive1();
+  if (e.code === 'Digit2') player.useActive2();
   if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
 });
 const KEY_DIR = {
@@ -187,6 +189,12 @@ class Player {
     this.equipment = { mũ: null, nón: null, nhẫn: null, 'vòng tay': null, 'quần áo': null };
     this.equipSpeedBonus = 0;
     this.inventory = []; // kho đồ đã thu thập, chưa mặc
+    // Skills: 1 bị động + 2 chủ động
+    this.skills = {
+      passive: { name: 'Sương mù bốc hơi', desc: 'Crit chance +25% khi máu dưới 50%' },
+      active1: { name: 'Đòn sét', cooldown: 0, cooldownMax: tune.skillActive1Cooldown, dmgMult: tune.skillActive1DmgMult },
+      active2: { name: 'Bùa hồi máu', cooldown: 0, cooldownMax: tune.skillActive2Cooldown, healPct: tune.skillActive2HealPct },
+    };
   }
   pickup(item) {
     this.inventory.push(item);
@@ -278,15 +286,19 @@ class Player {
     if (this.flash > 0) this.flash -= dt;
     if (this.invuln > 0) this.invuln -= dt;
     if (this.touchCd > 0) this.touchCd -= dt;
+    if (this.skills.active1.cooldown > 0) this.skills.active1.cooldown -= dt;
+    if (this.skills.active2.cooldown > 0) this.skills.active2.cooldown -= dt;
 
     // stamina regen
     if (this.stamina < tune.staminaMax) this.stamina = Math.min(tune.staminaMax, this.stamina + tune.staminaRegenPerSec * dt);
   }
-  attack(target) {
+  attack(target, dmgMult = 1) {
     if (this.atkCd > 0) return null;
     this.atkCd = this.atkCdMax;
-    const isCrit = rng() < tune.playerCritChance;
-    let dmg = this.damage;
+    let critChance = tune.playerCritChance;
+    if (this.hp < this.maxHp * 0.5) critChance += tune.skillPassiveCritBonus; // bị động: crit thêm khi máu thấp
+    const isCrit = rng() < critChance;
+    let dmg = this.damage * dmgMult;
     if (isCrit) dmg *= tune.playerCritMult;
     const hit = target.takeDamage(dmg, isCrit);
     if (hit) {
@@ -294,6 +306,37 @@ class Player {
       particles.push(new Particle({ x: target.x, y: target.y, text: Math.round(dmg) + (isCrit ? ' CRIT' : ''), color: isCrit ? '#ff4444' : '#ffffff', life: tune.damageFloatTime, vy: -60 }));
     }
     return hit;
+  }
+  // Chủ động 1: Đòn sét — tấn công quái gần nhất với damage ×3
+  useActive1() {
+    if (this.skills.active1.cooldown > 0) return false;
+    let nearest = null, nearestD = tune.playerAttackRange;
+    for (const e of enemies) {
+      const d = dist(this, e);
+      if (d < nearestD) { nearestD = d; nearest = e; }
+    }
+    if (!nearest) return false;
+    this.skills.active1.cooldown = this.skills.active1.cooldownMax;
+    this.atkCd = this.atkCdMax;
+    const isCrit = rng() < tune.playerCritChance;
+    let dmg = this.damage * this.skills.active1.dmgMult;
+    if (isCrit) dmg *= tune.playerCritMult;
+    const hit = nearest.takeDamage(dmg, isCrit);
+    if (hit) {
+      tone(880, 0.1, 'sine', 0.2);
+      particles.push(new Particle({ x: nearest.x, y: nearest.y, text: Math.round(dmg) + (isCrit ? ' CRIT' : ''), color: '#ff4444', life: tune.damageFloatTime, vy: -60 }));
+    }
+    return hit;
+  }
+  // Chủ động 2: Bùa hồi máu — hồi 20% maxHp
+  useActive2() {
+    if (this.skills.active2.cooldown > 0) return false;
+    const heal = this.maxHp * this.skills.active2.healPct;
+    this.hp = Math.min(this.maxHp, this.hp + heal);
+    this.skills.active2.cooldown = this.skills.active2.cooldownMax;
+    tone(660, 0.2, 'sine', 0.2);
+    particles.push(new Particle({ x: this.x, y: this.y - 24, text: '+' + Math.round(heal) + ' HP', color: '#00ff00', life: 1.0, vy: -40 }));
+    return true;
   }
   takeDamage(dmg) {
     if (this.invuln > 0) return false;
@@ -665,6 +708,12 @@ function drawWorld() {
   text(`Thể lực ${Math.round(player.stamina)}/${tune.staminaMax}`, 24, 152, 20, '#00ffff', 'left');
   text(`Tấn công mỗi ${tune.playerAttackCooldown.toFixed(1)}s  Sát thương ${Math.round(player.damage)}`, 24, H - 32, 18, '#ccc', 'left');
   text('Di chuyển bằng chuột · Tự động tấn công cooldown', 24, H - 10, 16, '#888', 'left');
+
+  // Skill HUD (góc phải trên)
+  const s1 = player.skills.active1;
+  const s2 = player.skills.active2;
+  text(`1: ${s1.name} ${s1.cooldown > 0 ? Math.ceil(s1.cooldown) + 's' : 'sẵn sàng'}`, W - 240, 32, 18, s1.cooldown > 0 ? '#ff4444' : '#00ff00', 'right');
+  text(`2: ${s2.name} ${s2.cooldown > 0 ? Math.ceil(s2.cooldown) + 's' : 'sẵn sàng'}`, W - 240, 56, 18, s2.cooldown > 0 ? '#ff4444' : '#00ff00', 'right');
 
   // level progress (quái cần tiêu diệt để lên level)
   const progW = 200, progH = 10;

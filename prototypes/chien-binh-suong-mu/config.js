@@ -73,4 +73,11 @@ window.CONFIG = {
   equipBonusRing: { value: { hp: 0, dmg: 6, speed: 0 }, min: 0, max: 100, step: 1 },
   equipBonusBracelet: { value: { hp: 0, dmg: 3, speed: 5 }, min: 0, max: 100, step: 1 },
   equipBonusClothing: { value: { hp: 25, dmg: 0, speed: 0 }, min: 0, max: 100, step: 1 },
+
+  // Skills (3 kỹ năng cơ bản: 1 bị động, 2 chủ động)
+  skillPassiveCritBonus: { value: 0.25, min: 0, max: 1, step: 0.05 }, // bị động:Crit chance thêm khi máu dưới 50%
+  skillActive1DmgMult: { value: 3.0, min: 1, max: 10, step: 0.5 }, // chủ động 1:Damage nhấn đòn (×)
+  skillActive1Cooldown: { value: 5.0, min: 1, max: 30, step: 0.5 }, // chủ động 1:Cooldown (giây)
+  skillActive2HealPct: { value: 0.20, min: 0, max: 1, step: 0.05 }, // chủ động 2:Hồi % maxHp
+  skillActive2Cooldown: { value: 10.0, min: 1, max: 30, step: 0.5 }, // chủ động 2:Cooldown (giây)
 };
