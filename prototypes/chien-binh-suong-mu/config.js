@@ -51,7 +51,8 @@ window.CONFIG = {
 
   // Stamina (thể lực)
   staminaMax: { value: 100, min: 20, max: 500, step: 10 },
-  staminaPerChapter: { value: 10, min: 0, max: 100, step: 5 }, // cost per chapter attempt
+  staminaPerChapter: { value: 10, min: 0, max: 100, step: 5 }, // cost per chapter attempt (kept for reference)
+  staminaPerLevel: { value: 5, min: 0, max: 100, step: 5 }, // cost per level/副本 cleared
   staminaRegenPerSec: { value: 5, min: 0, max: 50, step: 1 },
 
   // Chapters & levels

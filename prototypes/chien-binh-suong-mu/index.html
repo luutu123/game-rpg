@@ -289,6 +289,9 @@ class Enemy {
     this.isBoss = false;
   }
   update(dt, player) {
+    // chapter vừa chuyển: quái cũ không được di chuyển hay gây damage nữa
+    if (chapterClearedPending) return;
+
     const dx = player.x - this.x, dy = player.y - this.y;
     const d = Math.hypot(dx, dy);
     if (d > 2) {
@@ -448,15 +451,23 @@ function spawnBoss() {
 function advanceLevel() {
   level++;
   levelsTimer = 0;
+  // mất thể lực mỗi khi qua một phó bản (level), không phải mỗi chương
+  player.stamina = Math.max(0, player.stamina - tune.staminaPerLevel);
   tone(880, 0.3, 'sine', 0.2);
   particles.push(new Particle({ x: player.x, y: player.y - 60, text: 'Level ' + level, color: '#ffff00', life: 2, vy: -20 }));
   if (level > tune.levelsPerChapter) {
+    if (enemies.some(e => e.isBoss)) {
+      // boss còn sống: không chuyển chương, giữ level cuối chapter
+      level = tune.levelsPerChapter;
+      levelGoal = tune.levelGoalEnemies * level;
+      return;
+    }
     level = 1;
     chapter++;
     chapterClearedPending = true; // quái chương sau chỉ xuất hiện sau khi hết chương trước
+    lastSpawn = 0;
     tone(1100, 0.4, 'sine', 0.2);
     particles.push(new Particle({ x: player.x, y: player.y - 60, text: 'Chương ' + chapter, color: '#ffaa00', life: 2.5, vy: -25 }));
-    player.stamina = Math.max(0, player.stamina - tune.staminaPerChapter);
   }
   levelGoal = tune.levelGoalEnemies * level; // goal for the (possibly new) level
 }
@@ -465,6 +476,9 @@ function updateGame(dt) {
   gameTime += dt;
   player.update(dt);
   if (chapterClearedPending) { enemies.length = 0; chapterClearedPending = false; lastSpawn = 0; }
+
+  // thua: hết thể lực
+  if (player.stamina <= 0) scene = 'over';
 
   // spawn enemies
   lastSpawn += dt;
