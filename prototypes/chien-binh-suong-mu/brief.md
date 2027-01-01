@@ -6,6 +6,7 @@ một action RPG trên web, player điều khiển một anh hùng chiến đấ
 After play: 1 chương có nhiều ải, có bản đồ con để biết mình đang ở chương mấy hoặc vị trí ở đâu. quái chạm vào nhân vật sẽ bị mất máu, hay quái chạm vào nhân vật sẽ -1 máu
 After play: nhân vật chạm quái sẽ mất máu như ví dụ sau: quái nhỏ sẽ mất ít máu hơn quái lớn và boss. sau khi hết quái chương 1 thì quái chương sau mới xuất hiện
 After play: level theo account (không reset khi chuyển chapter), nhân vật tăng cấp khi cày. đi phó bản thì mất thể lực, không phải đi chương là hết thể lực. Fix: xóa quái cũ khi chuyển chapter, không chuyển chapter khi boss còn sống, hết thể lực gây thua.
+After play: nhân vật trang bị được mũ, nón, nhẫn, vòng tay, quần áo; trang bị rơi ngẫu nhiên khi đánh chết quái vào kho, bấm vào nhân vật mở kho và chọn món đồ để mặc, cộng stat (máu, sát thương, tốc độ).
 
 ## Working title
 Chiến binh Sương Mù
@@ -36,7 +37,7 @@ Rủi ro thật đầu tiên đến vào phút thứ 5; người chơi cảm th�
 ## Features
 - [x] Hệ thống nhân vật: mage, đấu sĩ, tanker, support — mỗi một hệ thớn phát triển riêng *(đoán)*
 - [x] Hệ thống cấp độ: lên cấp bằng EXP, mở kỹ năng và điểm tiềm năng *(đoán)*
-- [ ] Hệ thống đồ vật: thu thập, nâng cấp, đủ cấp độ mới mặc được *(đoán)*
+- [x] Hệ thống đồ vật: thu thập, nâng cấp, đủ cấp độ mới mặc được *(đoán)*
 - [x] Bản đồ sương mù chia chương: 1-1, 1-2, 1-3… mỗi chương có boss *(đoán)*
 - [ ] Hệ thống thể lực: đi ải tốn thể lực *(đoán)*
 - [x] Công thức sát thương: (Công gốc + Vũ khí) × Hệ số kỹ năng - Giáp mục tiêu *(đoán)*

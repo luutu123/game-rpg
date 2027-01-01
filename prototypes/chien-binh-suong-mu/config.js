@@ -65,4 +65,12 @@ window.CONFIG = {
   touchDamageSmall: { value: 1, min: 0, max: 10, step: 1 }, // quái nhỏ: ít máu nhất
   touchDamageLarge: { value: 2, min: 0, max: 10, step: 1 }, // quái lớn: nhiều máu hơn
   touchDamageBoss: { value: 3, min: 0, max: 20, step: 1 }, // boss: nhiều máu nhất
+
+  // Equipment (trang bị): mũ, nón, nhẫn, vòng tay, quần áo
+  equipDropChance: { value: 0.15, min: 0, max: 1, step: 0.05 }, // xác suất rơi trang bị khi đánh chết quái
+  equipBonusHat: { value: { hp: 10, dmg: 0, speed: 0 }, min: 0, max: 100, step: 1 },
+  equipBonusHat2: { value: { hp: 5, dmg: 2, speed: 0 }, min: 0, max: 100, step: 1 }, // nón
+  equipBonusRing: { value: { hp: 0, dmg: 6, speed: 0 }, min: 0, max: 100, step: 1 },
+  equipBonusBracelet: { value: { hp: 0, dmg: 3, speed: 5 }, min: 0, max: 100, step: 1 },
+  equipBonusClothing: { value: { hp: 25, dmg: 0, speed: 0 }, min: 0, max: 100, step: 1 },
 };

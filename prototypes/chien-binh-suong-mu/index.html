@@ -105,6 +105,25 @@ const KEY_DIR = {
 let keyMove = { x: 0, y: 0 };
 addEventListener('keyup', e => { down.delete(e.code); if (KEY_DIR && KEY_DIR[e.code]) { keyMove.x = 0; keyMove.y = 0; } });
 addEventListener('pointerdown', () => startAudio());
+addEventListener('click', e => {
+  const r = canvas.getBoundingClientRect();
+  const sx = (e.clientX - r.left) / (canvas.width / W);
+  const sy = (e.clientY - r.top) / (canvas.height / H);
+  const pdx = sx - player.x + camX - W/2;
+  const pdy = sy - player.y + camY - H/2;
+  const d = Math.hypot(pdx, pdy);
+  if (inventoryOpen) {
+    for (const rect of inventoryRects) {
+      if (sx >= rect.x && sx <= rect.x + rect.w && sy >= rect.y && sy <= rect.y + rect.h) {
+        if (rect.index === -1) { inventoryOpen = false; inventoryRects = []; }
+        else player.equipFromInventory(rect.index);
+        return;
+      }
+    }
+  } else if (d < 60) {
+    pendingInventoryToggle = true;
+  }
+});
 addEventListener('blur', () => down.clear());
 
 // ========================================================================
@@ -155,6 +174,9 @@ class Player {
     this.hp = tune.playerHp;
     this.maxHp = tune.playerHp;
     this.damage = tune.playerDamage;
+    this.baseHp = tune.playerHp;
+    this.baseDamage = tune.playerDamage;
+    this.baseSpeed = tune.playerSpeed;
     this.atkCd = 0;
     this.atkCdMax = tune.playerAttackCooldown;
     this.gold = 0;
@@ -162,6 +184,60 @@ class Player {
     this.flash = 0;
     this.invuln = 0;
     this.touchCd = 0; // cooldown giữa các lần bị quái chạm trừ máu
+    this.equipment = { mũ: null, nón: null, nhẫn: null, 'vòng tay': null, 'quần áo': null };
+    this.equipSpeedBonus = 0;
+    this.inventory = []; // kho đồ đã thu thập, chưa mặc
+  }
+  pickup(item) {
+    this.inventory.push(item);
+    tone(660, 0.1, 'sine', 0.15);
+  }
+  equipFromInventory(index) {
+    const item = this.inventory[index];
+    if (!item) return;
+    const old = this.equipment[item.slot];
+    this.equipment[item.slot] = item;
+    this.inventory.splice(index, 1);
+    if (old) this.inventory.push(old);
+    this.recalcStats();
+    tone(880, 0.2, 'sine', 0.2);
+  }
+  unequip(slot) {
+    const old = this.equipment[slot];
+    if (!old) return;
+    this.equipment[slot] = null;
+    this.inventory.push(old);
+    this.recalcStats();
+    tone(440, 0.15, 'sine', 0.15);
+    return old;
+  }
+  getStatBonuses() {
+    let hp = 0, dmg = 0, spd = 0;
+    for (const slot in this.equipment) {
+      const it = this.equipment[slot];
+      if (it) { hp += it.hp || 0; dmg += it.dmg || 0; spd += it.speed || 0; }
+    }
+    return { hp, dmg, speed: spd };
+  }
+  recalcStats() {
+    const b = this.getStatBonuses();
+    this.maxHp = this.baseHp + (this.level - 1) * tune.playerHpPerLevel + b.hp;
+    this.hp = Math.min(this.hp, this.maxHp);
+    this.damage = this.baseDamage + (this.level - 1) * tune.playerDamagePerLevel + b.dmg;
+    this.equipSpeedBonus = b.speed;
+  }
+  equip(item) {
+    const slot = item.slot;
+    const old = this.equipment[slot];
+    this.equipment[slot] = item;
+    this.recalcStats();
+    return old;
+  }
+  unequip(slot) {
+    const old = this.equipment[slot];
+    this.equipment[slot] = null;
+    this.recalcStats();
+    return old;
   }
   getStats() {
     return {
@@ -184,8 +260,8 @@ class Player {
     }
     if (dx !== 0 || dy !== 0) {
       const dd = Math.hypot(dx, dy);
-      this.vx = (dx / dd) * tune.playerSpeed;
-      this.vy = (dy / dd) * tune.playerSpeed;
+      this.vx = (dx / dd) * (tune.playerSpeed + this.equipSpeedBonus);
+      this.vy = (dy / dd) * (tune.playerSpeed + this.equipSpeedBonus);
     }
     this.x += this.vx * dt; this.y += this.vy * dt;
 
@@ -315,6 +391,17 @@ class Enemy {
       if (player.hp <= 0) scene = 'over';
     }
   }
+  dropItem() {
+    if (rng() > tune.equipDropChance) return null;
+    const slots = ['mũ', 'nón', 'nhẫn', 'vòng tay', 'quần áo'];
+    const slot = slots[Math.floor(rng() * slots.length)];
+    const b = this.isBoss ? { hp: 15, dmg: 6, speed: 10 } : { hp: 5, dmg: 2, speed: 3 };
+    return {
+      name: (this.isBoss ? 'Boss ' : '') + slot,
+      slot: slot,
+      hp: b.hp, dmg: b.dmg, speed: b.speed,
+    };
+  }
   takeDamage(dmg, isCrit) {
     this.hp -= dmg;
     this.flash = tune.flashTime;
@@ -412,6 +499,9 @@ class Particle {
 let player, enemies, chapter, level, levelsTimer, levelGoal, gameTime, staminaTimer, fogAlpha, fogTargetAlpha;
 let lastSpawn = 0;
 let chapterClearedPending = false; // xóa quái chương cũ khi chương mới bắt đầu
+let inventoryOpen = false;
+let pendingInventoryToggle = false;
+let inventoryRects = []; // {x,y,w,h,index} vùng click trong panel kho
 
 function resetWorld() {
   player = new Player();
@@ -499,6 +589,11 @@ function updateGame(dt) {
         player.gold += tune.bossGoldValue;
         particles.push(new Particle({ x: e.x, y: e.y, text: 'BOSS BỘC!', color: '#ffaa00', life: 2, vy: -25 }));
       }
+      const drop = e.dropItem();
+      if (drop) {
+        player.pickup(drop);
+        particles.push(new Particle({ x: e.x, y: e.y, text: 'Thu thập ' + drop.name, color: '#ffd700', life: 1.5, vy: -20 }));
+      }
       enemies.splice(i, 1);
       levelsTimer++;
       if (levelsTimer >= levelGoal) advanceLevel();
@@ -568,6 +663,11 @@ function drawWorld() {
   text(`Lv ${player.level}  EXP ${player.exp}/${player.expNext}`, 24, 96, 20, '#ffff00', 'left');
   text(`Vàng ${player.gold}`, 24, 124, 20, '#ffd700', 'left');
   text(`Thể lực ${Math.round(player.stamina)}/${tune.staminaMax}`, 24, 152, 20, '#00ffff', 'left');
+  const eq = player.equipment;
+  text('Trang bị:', 24, 184, 20, '#fff', 'left');
+  text(`Mũ: ${eq.mũ ? eq.mũ.name : '—'}   Nón: ${eq.nón ? eq.nón.name : '—'}`, 24, 206, 16, '#ccc', 'left');
+  text(`Nhẫn: ${eq.nhẫn ? eq.nhẫn.name : '—'}   Vòng tay: ${eq['vòng tay'] ? eq['vòng tay'].name : '—'}`, 24, 226, 16, '#ccc', 'left');
+  text(`Quần áo: ${eq['quần áo'] ? eq['quần áo'].name : '—'}`, 24, 246, 16, '#ccc', 'left');
   text(`Tấn công mỗi ${tune.playerAttackCooldown.toFixed(1)}s  Sát thương ${Math.round(player.damage)}`, 24, H - 32, 18, '#ccc', 'left');
   text('Di chuyển bằng chuột · Tự động tấn công cooldown', 24, H - 10, 16, '#888', 'left');
 
@@ -594,6 +694,43 @@ function drawWorld() {
   const psx = mapX(player.x), psy = mapY(player.y);
   ctx.fillStyle = '#44aaff'; ctx.fillRect(psx - 2, psy - 2, 4, 4);
   text(`Chương ${chapter}`, mx + mw / 2, my - 10, 14, '#ffaa00', 'center');
+}
+
+// Kho trang bị: mở khi bấm vào nhân vật, chọn món đồ để mặc
+function drawInventory() {
+  if (!inventoryOpen) return;
+  inventoryRects = [];
+  const px = W/2 - 200, py = H/2 - 140, pw = 400, ph = 320;
+  ctx.fillStyle = 'rgba(0,0,0,0.9)';
+  ctx.fillRect(px, py, pw, ph);
+  ctx.strokeStyle = '#ffd700'; ctx.lineWidth = 3; ctx.strokeRect(px, py, pw, ph);
+  text('KHO TRANG BỊ', px + pw/2, py + 30, 26, '#ffd700', 'center');
+  text('Bấm vào nhân vật để mở · bấm Mặc để mặc đồ', px + pw/2, py + 60, 14, '#ccc', 'center');
+  const inv = player.inventory;
+  let yy = py + 100;
+  for (let i = 0; i < inv.length; i++) {
+    const it = inv[i];
+    const hx = px + 20, hy = yy, hw = pw - 80, hh = 42;
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.07)' : 'rgba(255,255,255,0.03)';
+    ctx.fillRect(hx, hy, hw, hh);
+    ctx.strokeStyle = '#666'; ctx.strokeRect(hx, hy, hw, hh);
+    text(it.name + ' · ' + it.slot, hx + 12, hy + 14, 16, '#fff', 'left');
+    text(`+${it.hp}HP  +${it.dmg}DMG  +${it.speed}SPD`, hx + 12, hy + 32, 14, '#ffd700', 'left');
+    const bx = px + pw - 58, by = hy + 6, bw = 44, bh = 30;
+    ctx.fillStyle = '#44aaff'; ctx.fillRect(bx, by, bw, bh);
+    ctx.strokeStyle = '#fff'; ctx.strokeRect(bx, by, bw, bh);
+    text('Mặc', bx + bw/2, by + bh/2 + 5, 14, '#fff', 'center');
+    inventoryRects.push({x: bx, y: by, w: bw, h: bh, index: i});
+    yy += 52;
+  }
+  if (inv.length === 0) {
+    text('Kho đang trống', px + pw/2, py + 120, 18, '#888', 'center');
+  }
+  const dx = px + pw/2 - 40, dy = py + ph - 42, dw = 80, dh = 30;
+  ctx.fillStyle = '#ff4444'; ctx.fillRect(dx, dy, dw, dh);
+  ctx.strokeStyle = '#fff'; ctx.strokeRect(dx, dy, dw, dh);
+  text('Đóng', dx + dw/2, dy + dh/2 + 5, 16, '#fff', 'center');
+  inventoryRects.push({x: dx, y: dy, w: dw, h: dh, index: -1});
 }
 
 // ========================================================================
@@ -650,6 +787,7 @@ const scenes = {
     },
     draw() {
       drawWorld();
+      drawInventory();
     },
   },
   pause: {
@@ -677,6 +815,7 @@ const scenes = {
 // ========================================================================
 function step() {
   if (pressed('KeyM')) { setMuted(!muted); hit.delete('KeyM'); }
+  if (pendingInventoryToggle) { inventoryOpen = !inventoryOpen; pendingInventoryToggle = false; inventoryRects = []; }
   scenes[scene].update(STEP); hit.clear();
 }
 let last, acc = 0, ALPHA = 1;
