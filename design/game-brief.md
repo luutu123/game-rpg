@@ -3,6 +3,7 @@
 ## In your words
 một action RPG trên web, player điều khiển một anh hùng chiến đấu với quái vật theo thời gian thực và nâng cấp kỹ năng và đồ của nhân vật. có các loại nhân vật như: mage, đấu sĩ, tanker, support, ... mỗi nhân vật sẽ có 1 hệ thớn phát triển sức mạnh riêng, có đồ và kỹ năng riêng cho từng nhân vật bản đồ đi ải thì dạng sương mù, dạng chương 1, các ải 1-2 1-3 đi ải nhận được đồ và kinh nghiệm, skill của nhân vật phải đủ level mới học được đồ của nhân vật có nâng cấp, và đủ level mới mặc được mỗi chương sẽ có boss, boss sẽ ra nhiều đồ hơn game có thể lực, đi ải sẽ mất thể lực
 After play: 1 chương có nhiều ải, có bản đồ con để biết mình đang ở chương mấy hoặc vị trí ở đâu. quái chạm vào nhân vật sẽ bị mất máu, hay quái chạm vào nhân vật sẽ -1 máu
+After play: nhân vật chạm quái sẽ mất máu như ví dụ sau: quái nhỏ sẽ mất ít máu hơn quái lớn và boss. sau khi hết quái chương 1 thì quái chương sau mới xuất hiện
 
 ## Working title
 Chiến binh Sương Mù

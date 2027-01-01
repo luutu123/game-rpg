@@ -60,5 +60,8 @@ window.CONFIG = {
 
   // Touch damage (quái chạm nhân vật)
   touchDamageCooldown: { value: 0.5, min: 0.1, max: 2, step: 0.1 }, // giây giữa các lần trừ máu va chạm
-  touchDamageAmount: { value: 1, min: 1, max: 10, step: 1 }, // máu trừ mỗi lần va chạm
+  touchDamageAmount: { value: 1, min: 0, max: 10, step: 1 }, // máu trừ mỗi lần va chạm (quái trung)
+  touchDamageSmall: { value: 1, min: 0, max: 10, step: 1 }, // quái nhỏ: ít máu nhất
+  touchDamageLarge: { value: 2, min: 0, max: 10, step: 1 }, // quái lớn: nhiều máu hơn
+  touchDamageBoss: { value: 3, min: 0, max: 20, step: 1 }, // boss: nhiều máu nhất
 };

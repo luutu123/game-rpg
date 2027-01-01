@@ -297,14 +297,18 @@ class Enemy {
     } else { this.vx = 0; this.vy = 0; }
     this.x += this.vx * dt; this.y += this.vy * dt;
     if (this.flash > 0) this.flash -= dt;
-    // contact damage: -1 HP with cooldown (not continuous damage)
+    // contact damage by enemy kind (small < medium < large < boss), not continuous damage
+    let touchDmg = tune.touchDamageAmount;
+    if (this.isBoss) touchDmg = tune.touchDamageBoss;
+    else if (this.kind === enemyKinds[2]) touchDmg = tune.touchDamageLarge; // quái lớn
+    else if (this.kind === enemyKinds[0]) touchDmg = tune.touchDamageSmall; // quái nhỏ
     if (d < this.size + 14 && player.touchCd <= 0) {
-      player.hp -= tune.touchDamageAmount;
+      player.hp -= touchDmg;
       player.flash = tune.flashTime;
       player.invuln = tune.touchDamageCooldown;
       player.touchCd = tune.touchDamageCooldown;
       tone(110, 0.15, 'sawtooth', 0.2);
-      particles.push(new Particle({ x: player.x, y: player.y - 24, text: '-' + tune.touchDamageAmount, color: '#ff4444', life: 0.8, vy: -40 }));
+      particles.push(new Particle({ x: player.x, y: player.y - 24, text: '-' + Math.round(touchDmg), color: '#ff4444', life: 0.8, vy: -40 }));
       if (player.hp <= 0) scene = 'over';
     }
   }
@@ -404,6 +408,7 @@ class Particle {
 // ========================================================================
 let player, enemies, chapter, level, levelsTimer, levelGoal, gameTime, staminaTimer, fogAlpha, fogTargetAlpha;
 let lastSpawn = 0;
+let chapterClearedPending = false; // xóa quái chương cũ khi chương mới bắt đầu
 
 function resetWorld() {
   player = new Player();
@@ -448,6 +453,7 @@ function advanceLevel() {
   if (level > tune.levelsPerChapter) {
     level = 1;
     chapter++;
+    chapterClearedPending = true; // quái chương sau chỉ xuất hiện sau khi hết chương trước
     tone(1100, 0.4, 'sine', 0.2);
     particles.push(new Particle({ x: player.x, y: player.y - 60, text: 'Chương ' + chapter, color: '#ffaa00', life: 2.5, vy: -25 }));
     player.stamina = Math.max(0, player.stamina - tune.staminaPerChapter);
@@ -458,6 +464,7 @@ function advanceLevel() {
 function updateGame(dt) {
   gameTime += dt;
   player.update(dt);
+  if (chapterClearedPending) { enemies.length = 0; chapterClearedPending = false; lastSpawn = 0; }
 
   // spawn enemies
   lastSpawn += dt;
