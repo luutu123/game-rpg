@@ -53,4 +53,12 @@ window.CONFIG = {
   staminaMax: { value: 100, min: 20, max: 500, step: 10 },
   staminaPerChapter: { value: 10, min: 0, max: 100, step: 5 }, // cost per chapter attempt
   staminaRegenPerSec: { value: 5, min: 0, max: 50, step: 1 },
+
+  // Chapters & levels
+  levelsPerChapter: { value: 3, min: 1, max: 10, step: 1 }, // số level trong mỗi chapter
+  levelGoalEnemies: { value: 5, min: 1, max: 30, step: 1 }, // số quái cần tiêu diệt mỗi level
+
+  // Touch damage (quái chạm nhân vật)
+  touchDamageCooldown: { value: 0.5, min: 0.1, max: 2, step: 0.1 }, // giây giữa các lần trừ máu va chạm
+  touchDamageAmount: { value: 1, min: 1, max: 10, step: 1 }, // máu trừ mỗi lần va chạm
 };

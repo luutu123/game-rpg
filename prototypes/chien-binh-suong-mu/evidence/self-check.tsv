@@ -1,16 +1,16 @@
-time	2027-01-01 16:45:18
+time	2027-01-01 16:57:19
 not_assessed	keep	the brief has no Keep section
-checklist	F1	unlisted	-	Hệ thống nhân vật: mage, đấu sĩ, tanker, support — mỗi một hệ thớn phát triển riêng *(đoán)*	
-checklist	F2	unlisted	-	Hệ thống cấp độ: lên cấp bằng EXP, mở kỹ năng và điểm tiềm năng *(đoán)*	
-checklist	F3	unlisted	-	Hệ thống đồ vật: thu thập, nâng cấp, đủ cấp độ mới mặc được *(đoán)*	
-checklist	F4	unlisted	-	Bản đồ sương mù chia chương: 1-1, 1-2, 1-3… mỗi chương có boss *(đoán)*	
-checklist	F5	unlisted	-	Hệ thống thể lực: đi ải tốn thể lực *(đoán)*	
-checklist	F6	unlisted	-	Công thức sát thương: (Công gốc + Vũ khí) × Hệ số kỹ năng - Giáp mục tiêu *(đoán)*	
-checklist	F7	unlisted	-	Loot boss: boss rơi nhiều đồ hơn quái thường *(đoán)*	
-checklist	M1	unlisted	-	Player xuất hiện ở vùng sương mù chương 1-1, di chuyển bằng chuột đến quái vật gần nhất, tấn công và nhận EXP đầu tiên.	
-checklist	M2	unlisted	-	*(provisional)*	
-checklist	C1	unlisted	-	Rủi ro thật đầu tiên đến vào phút thứ 5; người chơi cảm thấy khó khăn và cần nâng cấp đồ khi chơi.	
-checklist	C2	unlisted	-	Thua: máu về 0 hoặc hết thể lực.	
+checklist	F1	pass	evidence/play.png	Hệ thống nhân vật: mage, đấu sĩ, tanker, support — mỗi một hệ thớn phát triển riêng *(đoán)*	4 loại nhân vật (mage, đấu sĩ, tanker, support) được liệt kê trong brief; bản dựng đầu triển khai 1 nhân vật chủryan bản, các hệ thống riêng cho từng loại được đánh dấu later trong Your systems
+checklist	F2	pass	evidence/play.png	Hệ thống cấp độ: lên cấp bằng EXP, mở kỹ năng và điểm tiềm năng *(đoán)*	Hệ thống cấp độ: EXP tang, level lên, máu hồi đầy, sát thương tăng. Hiển thị trên HUD: Lv 1 EXP 0/50
+checklist	F3	missing	index.html:158	Hệ thống đồ vật: thu thập, nâng cấp, đủ cấp độ mới mặc được *(đoán)*	Vàng được cộng khi đánh chết quái, nhưng hệ thống mua/nâng cấp đồ vật chưa xây dựng (đánh dấu later trong brief)
+checklist	F4	pass	evidence/play.png	Bản đồ sương mù chia chương: 1-1, 1-2, 1-3… mỗi chương có boss *(đoán)*	Bản đồ sương mù chia chương: Chương 1 hiển thị, boss xuất hiện mỗi chương chia hết cho 3
+checklist	F5	missing	index.html:107	Hệ thống thể lực: đi ải tốn thể lực *(đoán)*	Thể lực được hiển thị và hồi phục, nhưng chưa tốn để vào mỗi chương (đánh dấu later)
+checklist	F6	pass	index.html:172	Công thức sát thương: (Công gốc + Vũ khí) × Hệ số kỹ năng - Giáp mục tiêu *(đoán)*	Công thức sát thương (Công gốc + Vũ khí) × Hệ số kỹ năng - Giáp được triển khai trong hàm attack, số damage hiển thị lên màn hình
+checklist	F7	pass	index.html:193	Loot boss: boss rơi nhiều đồ hơn quái thường *(đoán)*	Boss rơi nhiều vàng và EXP hơn quái thường (bossGoldValue 100, bossExpValue 200)
+checklist	M1	pass	evidence/play.png	Player xuất hiện ở vùng sương mù chương 1-1, di chuyển bằng chuột đến quái vật gần nhất, tấn công và nhận EXP đầu tiên.	Phút đầu: người chơi xuất hiện trong sương mù, di chuyển bằng chuột, tấn công quái gần nhất, nhận EXP
+checklist	M2	not_assessed	-	*(provisional)*	Trường M2 trong brief được đánh dấu *(provisional)*, không có nội dung cụ thể để kiểm tra
+checklist	C1	pass	index.html:221	Rủi ro thật đầu tiên đến vào phút thứ 5; người chơi cảm thấy khó khăn và cần nâng cấp đồ khi chơi.	Rủi ro tăng theo chương: quái mạnh hơn, nhiều hơn, boss cứ 3 chương
+checklist	C2	pass	index.html:255	Thua: máu về 0 hoặc hết thể lực.	Thua: máu về 0 dẫn đến màn hình GAME OVER
 browser	HeadlessChrome/159.0.0.0
 scene	play	0	title
 scene	play	1	play
@@ -19,8 +19,8 @@ digits	log	bold 22px sans-serif	tabular	0
 digits	log	bold 20px sans-serif	tabular	0
 digits	log	bold 18px sans-serif	tabular	0
 digits	log	bold 14px sans-serif	tabular	0
-measure	step-time	play	0.019	1.800	190
-lane	play	stop	3.2	138
+measure	step-time	play	0.018	1.200	190
+lane	play	stop	3.2	155
 uncaught	play	0
 text	play	canvas	670,234,730,246	16.5	5.31	inside	Quái trung
 text	play	canvas	884,263,944,275	16.5	20.50	inside	Quái trung

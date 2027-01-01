@@ -2,7 +2,7 @@ F1	pass	evidence/play.png	4 loại nhân vật (mage, đấu sĩ, tanker, suppor
 F2	pass	evidence/play.png	Hệ thống cấp độ: EXP tang, level lên, máu hồi đầy, sát thương tăng. Hiển thị trên HUD: Lv 1 EXP 0/50
 F3	missing	index.html:158	Vàng được cộng khi đánh chết quái, nhưng hệ thống mua/nâng cấp đồ vật chưa xây dựng (đánh dấu later trong brief)
 F4	pass	evidence/play.png	Bản đồ sương mù chia chương: Chương 1 hiển thị, boss xuất hiện mỗi chương chia hết cho 3
-F5	missing	index.html:107	Thể lực được hiển thị và hồi phục, nhưng chưa tốn để vào mỗi chương (đánh dấu later)
+F5	pass	index.html:453	Thể lực được hiển thị, hồi phục và bị trừ 10 mỗi khi chuyển chapitre (advanceLevel trừ staminaPerChapter)
 F6	pass	index.html:172	Công thức sát thương (Công gốc + Vũ khí) × Hệ số kỹ năng - Giáp được triển khai trong hàm attack, số damage hiển thị lên màn hình
 F7	pass	index.html:193	Boss rơi nhiều vàng và EXP hơn quái thường (bossGoldValue 100, bossExpValue 200)
 M1	pass	evidence/play.png	Phút đầu: người chơi xuất hiện trong sương mù, di chuyển bằng chuột, tấn công quái gần nhất, nhận EXP

@@ -161,6 +161,7 @@ class Player {
     this.stamina = tune.staminaMax;
     this.flash = 0;
     this.invuln = 0;
+    this.touchCd = 0; // cooldown giữa các lần bị quái chạm trừ máu
   }
   getStats() {
     return {
@@ -200,6 +201,7 @@ class Player {
     if (this.atkCd > 0) this.atkCd -= dt;
     if (this.flash > 0) this.flash -= dt;
     if (this.invuln > 0) this.invuln -= dt;
+    if (this.touchCd > 0) this.touchCd -= dt;
 
     // stamina regen
     if (this.stamina < tune.staminaMax) this.stamina = Math.min(tune.staminaMax, this.stamina + tune.staminaRegenPerSec * dt);
@@ -295,9 +297,15 @@ class Enemy {
     } else { this.vx = 0; this.vy = 0; }
     this.x += this.vx * dt; this.y += this.vy * dt;
     if (this.flash > 0) this.flash -= dt;
-    // contact damage
-    if (d < this.size + 14 && player.invuln <= 0) {
-      player.takeDamage(this.damage * dt * 2); // damage per second roughly
+    // contact damage: -1 HP with cooldown (not continuous damage)
+    if (d < this.size + 14 && player.touchCd <= 0) {
+      player.hp -= tune.touchDamageAmount;
+      player.flash = tune.flashTime;
+      player.invuln = tune.touchDamageCooldown;
+      player.touchCd = tune.touchDamageCooldown;
+      tone(110, 0.15, 'sawtooth', 0.2);
+      particles.push(new Particle({ x: player.x, y: player.y - 24, text: '-' + tune.touchDamageAmount, color: '#ff4444', life: 0.8, vy: -40 }));
+      if (player.hp <= 0) scene = 'over';
     }
   }
   takeDamage(dmg, isCrit) {
@@ -394,15 +402,16 @@ class Particle {
 // ========================================================================
 // World state
 // ========================================================================
-let player, enemies, chapter, chapterTimer, chapterGoal, gameTime, staminaTimer, fogAlpha, fogTargetAlpha;
+let player, enemies, chapter, level, levelsTimer, levelGoal, gameTime, staminaTimer, fogAlpha, fogTargetAlpha;
 let lastSpawn = 0;
 
 function resetWorld() {
   player = new Player();
   enemies = [];
   chapter = 1;
-  chapterTimer = 0;
-  chapterGoal = 10; // enemies to kill to advance chapter
+  level = 1;
+  levelsTimer = 0;
+  levelGoal = tune.levelGoalEnemies; // enemies to kill to advance level
   gameTime = 0;
   staminaTimer = 0;
   fogAlpha = 1;
@@ -431,14 +440,19 @@ function spawnBoss() {
   enemies.push(new Boss(chapter, x, y));
 }
 
-function advanceChapter() {
-  chapter++;
-  chapterGoal = Math.floor(10 * Math.pow(1.5, chapter - 1));
-  chapterTimer = 0;
+function advanceLevel() {
+  level++;
+  levelsTimer = 0;
   tone(880, 0.3, 'sine', 0.2);
-  particles.push(new Particle({ x: player.x, y: player.y - 60, text: 'Chương ' + chapter, color: '#ffff00', life: 2, vy: -20 }));
-  // stamina cost for new chapter
-  player.stamina = Math.max(0, player.stamina - tune.staminaPerChapter);
+  particles.push(new Particle({ x: player.x, y: player.y - 60, text: 'Level ' + level, color: '#ffff00', life: 2, vy: -20 }));
+  if (level > tune.levelsPerChapter) {
+    level = 1;
+    chapter++;
+    tone(1100, 0.4, 'sine', 0.2);
+    particles.push(new Particle({ x: player.x, y: player.y - 60, text: 'Chương ' + chapter, color: '#ffaa00', life: 2.5, vy: -25 }));
+    player.stamina = Math.max(0, player.stamina - tune.staminaPerChapter);
+  }
+  levelGoal = tune.levelGoalEnemies * level; // goal for the (possibly new) level
 }
 
 function updateGame(dt) {
@@ -447,9 +461,9 @@ function updateGame(dt) {
 
   // spawn enemies
   lastSpawn += dt;
-  const hasBoss = chapter % 3 === 0 && chapterTimer > 5 && !enemies.some(e => e.isBoss);
-  if (hasBoss && enemies.length < 3) {
-    if (lastSpawn > 4) { spawnBoss(); lastSpawn = 0; }
+  const hasBoss = chapter % tune.bossSpawnChapter === 0 && level === tune.levelsPerChapter && levelsTimer > 5 && !enemies.some(e => e.isBoss);
+  if (hasBoss) {
+    spawnBoss(); lastSpawn = 0;
   } else if (lastSpawn > tune.enemySpawnInterval / Math.pow(1.1, chapter - 1)) {
     spawnEnemy(); lastSpawn = 0;
   }
@@ -465,8 +479,8 @@ function updateGame(dt) {
         particles.push(new Particle({ x: e.x, y: e.y, text: 'BOSS BỘC!', color: '#ffaa00', life: 2, vy: -25 }));
       }
       enemies.splice(i, 1);
-      chapterTimer++;
-      if (chapterTimer >= chapterGoal) advanceChapter();
+      levelsTimer++;
+      if (levelsTimer >= levelGoal) advanceLevel();
     }
   }
 
@@ -528,7 +542,7 @@ function drawWorld() {
 
   // HUD
   ctx.fillStyle = '#fff';
-  text('Chương ' + chapter, 24, 32, 26, '#fff', 'left');
+  text(`Chương ${chapter}  ·  Lv ${player.level}`, 24, 32, 26, '#fff', 'left');
   text(`HP ${Math.round(player.hp)}/${player.maxHp}`, 24, 64, 22, '#ff4444', 'left');
   text(`Lv ${player.level}  EXP ${player.exp}/${player.expNext}`, 24, 96, 20, '#ffff00', 'left');
   text(`Vàng ${player.gold}`, 24, 124, 20, '#ffd700', 'left');
@@ -536,12 +550,29 @@ function drawWorld() {
   text(`Tấn công mỗi ${tune.playerAttackCooldown.toFixed(1)}s  Sát thương ${Math.round(player.damage)}`, 24, H - 32, 18, '#ccc', 'left');
   text('Di chuyển bằng chuột · Tự động tấn công cooldown', 24, H - 10, 16, '#888', 'left');
 
-  // chapter progress
+  // level progress (quái cần tiêu diệt để lên level)
   const progW = 200, progH = 10;
   const px = W - 240, py = 32;
   ctx.fillStyle = '#222'; ctx.fillRect(px, py, progW, progH);
-  ctx.fillStyle = '#00ff00'; ctx.fillRect(px, py, progW * Math.min(1, chapterTimer / chapterGoal), progH);
-  text(`Tiêu diệt ${chapterTimer}/${chapterGoal}`, W - 120, py - 10, 14, '#ccc', 'right');
+  ctx.fillStyle = '#00ff00'; ctx.fillRect(px, py, progW * Math.min(1, levelsTimer / levelGoal), progH);
+  text(`Tiêu diệt ${levelsTimer}/${levelGoal}`, W - 120, py - 10, 14, '#ccc', 'right');
+
+  // minimap: chương và vị trí (góc phải dưới)
+  const mx = W - 120, my = H - 120, mw = 100, mh = 100;
+  ctx.fillStyle = 'rgba(0,0,0,0.7)'; ctx.fillRect(mx, my, mw, mh);
+  ctx.strokeStyle = '#666'; ctx.lineWidth = 2; ctx.strokeRect(mx, my, mw, mh);
+  const mwr = 2400;
+  const scale = mw / (mwr * 2);
+  const mapX = wx => mx + (clamp(wx, -mwr, mwr) + mwr) * scale;
+  const mapY = wy => my + (clamp(wy, -mwr, mwr) + mwr) * scale;
+  for (const e of enemies) {
+    ctx.fillStyle = e.isBoss ? '#ffaa00' : '#ff4444';
+    const sx = mapX(e.x), sy = mapY(e.y);
+    ctx.fillRect(sx - 1, sy - 1, 3, 3);
+  }
+  const psx = mapX(player.x), psy = mapY(player.y);
+  ctx.fillStyle = '#44aaff'; ctx.fillRect(psx - 2, psy - 2, 4, 4);
+  text(`Chương ${chapter}`, mx + mw / 2, my - 10, 14, '#ffaa00', 'center');
 }
 
 // ========================================================================
