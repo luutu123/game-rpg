@@ -1,0 +1,10 @@
+top-down	View: player seen from above, camera follows player, grid floor drawn	play.png
+theo nhân vật	Camera: camera lerp-follows the player character	play.png
+2D pixel art	Shapes: code-drawn silhouettes (hexagon player, spike/crystal/mass enemies, boss) with black eye dot	figures.png
+màu tối cho sương mù	Palette: #0a0a0a background, radial fog gradient darkened around player	play.png
+damage trắng	Damage float text: white for normal hits	play.png
+damage chí mạng màu đỏ	Damage float text: red for critical hits	play.png
+hiệu ứng nhấp nháy khi đánh trúng	Hit flash: player and enemy flash white when hit	play.png
+Diablo	Reference game: loot and rarity feel, gold and exp from kills	play.png
+Hades	Reference game: real-time action, skill cooldown, dash-like movement feel	play.png
+Slay the Spire	Reference game: build direction, choose stats per level up	play.png

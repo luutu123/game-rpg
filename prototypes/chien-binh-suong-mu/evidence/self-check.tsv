@@ -1,0 +1,37 @@
+time	2027-01-01 16:45:18
+not_assessed	keep	the brief has no Keep section
+checklist	F1	unlisted	-	Hệ thống nhân vật: mage, đấu sĩ, tanker, support — mỗi một hệ thớn phát triển riêng *(đoán)*	
+checklist	F2	unlisted	-	Hệ thống cấp độ: lên cấp bằng EXP, mở kỹ năng và điểm tiềm năng *(đoán)*	
+checklist	F3	unlisted	-	Hệ thống đồ vật: thu thập, nâng cấp, đủ cấp độ mới mặc được *(đoán)*	
+checklist	F4	unlisted	-	Bản đồ sương mù chia chương: 1-1, 1-2, 1-3… mỗi chương có boss *(đoán)*	
+checklist	F5	unlisted	-	Hệ thống thể lực: đi ải tốn thể lực *(đoán)*	
+checklist	F6	unlisted	-	Công thức sát thương: (Công gốc + Vũ khí) × Hệ số kỹ năng - Giáp mục tiêu *(đoán)*	
+checklist	F7	unlisted	-	Loot boss: boss rơi nhiều đồ hơn quái thường *(đoán)*	
+checklist	M1	unlisted	-	Player xuất hiện ở vùng sương mù chương 1-1, di chuyển bằng chuột đến quái vật gần nhất, tấn công và nhận EXP đầu tiên.	
+checklist	M2	unlisted	-	*(provisional)*	
+checklist	C1	unlisted	-	Rủi ro thật đầu tiên đến vào phút thứ 5; người chơi cảm thấy khó khăn và cần nâng cấp đồ khi chơi.	
+checklist	C2	unlisted	-	Thua: máu về 0 hoặc hết thể lực.	
+browser	HeadlessChrome/159.0.0.0
+scene	play	0	title
+scene	play	1	play
+digits	log	bold 26px sans-serif	tabular	0
+digits	log	bold 22px sans-serif	tabular	0
+digits	log	bold 20px sans-serif	tabular	0
+digits	log	bold 18px sans-serif	tabular	0
+digits	log	bold 14px sans-serif	tabular	0
+measure	step-time	play	0.019	1.800	190
+lane	play	stop	3.2	138
+uncaught	play	0
+text	play	canvas	670,234,730,246	16.5	5.31	inside	Quái trung
+text	play	canvas	884,263,944,275	16.5	20.50	inside	Quái trung
+text	play	canvas	24,20,146,44	36.0	20.50	inside	Chương 1
+text	play	canvas	25,54,140,70	30.0	6.02	inside	HP 100/100
+text	play	canvas	25,87,160,102	28.5	19.09	inside	Lv 1  EXP 0/50
+text	play	canvas	23,115,89,134	28.5	14.62	inside	Vàng 0
+text	play	canvas	25,139,174,162	28.5	16.35	inside	Thể lực 100/100
+text	play	canvas	25,676,314,697	25.5	12.77	inside	Tấn công mỗi 0.8s  Sát thương 12
+text	play	canvas	24,699,421,717	22.5	5.78	inside	Di chuyển bằng chuột · Tự động tấn công cooldown
+text	play	canvas	1072,15,1160,29	19.5	12.77	inside	Tiêu diệt 0/10
+screen	play	drawn
+shot	play	prototypes/chien-binh-suong-mu/evidence/play.png
+responds	changed	4

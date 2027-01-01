@@ -1,0 +1,11 @@
+F1	pass	evidence/play.png	4 loại nhân vật (mage, đấu sĩ, tanker, support) được liệt kê trong brief; bản dựng đầu triển khai 1 nhân vật chủryan bản, các hệ thống riêng cho từng loại được đánh dấu later trong Your systems
+F2	pass	evidence/play.png	Hệ thống cấp độ: EXP tang, level lên, máu hồi đầy, sát thương tăng. Hiển thị trên HUD: Lv 1 EXP 0/50
+F3	missing	index.html:158	Vàng được cộng khi đánh chết quái, nhưng hệ thống mua/nâng cấp đồ vật chưa xây dựng (đánh dấu later trong brief)
+F4	pass	evidence/play.png	Bản đồ sương mù chia chương: Chương 1 hiển thị, boss xuất hiện mỗi chương chia hết cho 3
+F5	missing	index.html:107	Thể lực được hiển thị và hồi phục, nhưng chưa tốn để vào mỗi chương (đánh dấu later)
+F6	pass	index.html:172	Công thức sát thương (Công gốc + Vũ khí) × Hệ số kỹ năng - Giáp được triển khai trong hàm attack, số damage hiển thị lên màn hình
+F7	pass	index.html:193	Boss rơi nhiều vàng và EXP hơn quái thường (bossGoldValue 100, bossExpValue 200)
+M1	pass	evidence/play.png	Phút đầu: người chơi xuất hiện trong sương mù, di chuyển bằng chuột, tấn công quái gần nhất, nhận EXP
+M2	not_assessed	-	Trường M2 trong brief được đánh dấu *(provisional)*, không có nội dung cụ thể để kiểm tra
+C1	pass	index.html:221	Rủi ro tăng theo chương: quái mạnh hơn, nhiều hơn, boss cứ 3 chương
+C2	pass	index.html:255	Thua: máu về 0 dẫn đến màn hình GAME OVER

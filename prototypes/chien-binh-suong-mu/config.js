@@ -1,0 +1,56 @@
+// PROTOTYPE - NOT FOR PRODUCTION
+// Question: Bản dựng đầu tiên có mang lại cảm giác sức mạnh tăng dần sau mỗi nâng cấp không?
+// Date: 2027-01-01
+// Every tuning value lives here, each with value, min, max and step. The game reads them live
+// through tune.<name> (index.html); the tweak panel, an add-on, writes them back here.
+window.CONFIG = {
+  seed: 1, // every gameplay random call reads rng(), seeded from this (or ?seed= in the address)
+  volume: { value: 0.5, min: 0, max: 1, step: 0.05 },
+
+  // Player
+  playerSpeed: { value: 160, min: 60, max: 400, step: 20 }, // pixels per second
+  playerHp: { value: 100, min: 20, max: 500, step: 10 },
+  playerDamage: { value: 12, min: 2, max: 100, step: 2 },
+  playerAttackCooldown: { value: 0.8, min: 0.2, max: 3, step: 0.1 }, // seconds between attacks
+  playerAttackRange: { value: 140, min: 60, max: 300, step: 20 },
+  playerCritChance: { value: 0.1, min: 0, max: 0.9, step: 0.05 },
+  playerCritMult: { value: 2.0, min: 1.0, max: 5.0, step: 0.25 },
+  playerExpPerLevelBase: { value: 50, min: 10, max: 500, step: 10 },
+  playerExpPerLevelMult: { value: 1.5, min: 1.0, max: 3.0, step: 0.25 },
+  playerHpPerLevel: { value: 25, min: 5, max: 100, step: 5 },
+  playerDamagePerLevel: { value: 4, min: 1, max: 50, step: 1 },
+
+  // Enemy
+  enemySpawnInterval: { value: 1.5, min: 0.3, max: 8, step: 0.2 }, // seconds
+  enemyBaseHp: { value: 30, min: 5, max: 200, step: 5 },
+  enemyBaseDamage: { value: 8, min: 1, max: 50, step: 1 },
+  enemyBaseSpeed: { value: 70, min: 20, max: 200, step: 10 },
+  enemyHpPerChapter: { value: 1.25, min: 1.0, max: 3.0, step: 0.1 }, // multiplier per chapter
+  enemyDamagePerChapter: { value: 1.2, min: 1.0, max: 3.0, step: 0.1 },
+  enemySpeedPerChapter: { value: 1.1, min: 1.0, max: 2.0, step: 0.1 },
+  enemyExpValue: { value: 15, min: 2, max: 100, step: 1 },
+  enemyGoldValue: { value: 5, min: 1, max: 50, step: 1 },
+
+  // Boss
+  bossSpawnChapter: { value: 3, min: 1, max: 20, step: 1 }, // chapter index when boss appears
+  bossHpMultiplier: { value: 15, min: 3, max: 50, step: 1 },
+  bossDamageMultiplier: { value: 3, min: 1, max: 10, step: 0.5 },
+  bossSizeMultiplier: { value: 2.0, min: 1.0, max: 5.0, step: 0.25 },
+  bossGoldValue: { value: 100, min: 10, max: 1000, step: 10 },
+  bossExpValue: { value: 200, min: 10, max: 2000, step: 10 },
+
+  // Fog of war
+  fogColor: { value: 0x000000, min: 0, max: 0xffffff, step: 0x111111 }, // not used as tune directly, stored as hex
+  fogRadius: { value: 220, min: 80, max: 600, step: 20 }, // pixels cleared around player
+  fogFadeSpeed: { value: 2.0, min: 0.1, max: 10, step: 0.1 }, // seconds for fog to return
+
+  // Visual
+  damageFloatTime: { value: 1.0, min: 0.3, max: 3, step: 0.1 }, // seconds damage text floats
+  flashTime: { value: 0.15, min: 0.05, max: 1, step: 0.05 }, // seconds hit flash lasts
+  shakeTime: { value: 0.25, min: 0.05, max: 1, step: 0.05 }, // seconds screen shake on big hit
+
+  // Stamina (thể lực)
+  staminaMax: { value: 100, min: 20, max: 500, step: 10 },
+  staminaPerChapter: { value: 10, min: 0, max: 100, step: 5 }, // cost per chapter attempt
+  staminaRegenPerSec: { value: 5, min: 0, max: 50, step: 1 },
+};

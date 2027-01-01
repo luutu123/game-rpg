@@ -1,0 +1,1 @@
+Nearest game: Diablo; this one differs in that it is a single-screen browser top-down ARPG with mouse movement, auto-attack cooldown, fog-of-war chapters, and no loot inventory or skill tree — built from code-drawn figures only, no art assets copied from Diablo.
